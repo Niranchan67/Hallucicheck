@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>HalluciCheck | AI Verification</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                "colors": {
+                    "on-surface": "#e3e2e8",
+                    "outline-variant": "#3c4948",
+                    "tertiary-container": "#fce363",
+                    "primary-container": "#62f9ee",
+                    "inverse-surface": "#e3e2e8",
+                    "on-tertiary-fixed-variant": "#524700",
+                    "secondary-fixed-dim": "#7bd6d1",
+                    "surface-container-low": "#1a1b20",
+                    "on-primary-fixed-variant": "#00504b",
+                    "surface-container-highest": "#343439",
+                    "error-container": "#93000a",
+                    "on-primary-container": "#00716b",
+                    "on-error-container": "#ffdad6",
+                    "tertiary-fixed": "#fce363",
+                    "primary-fixed-dim": "#3cdcd1",
+                    "on-tertiary-fixed": "#211b00",
+                    "secondary": "#7bd6d1",
+                    "surface-variant": "#343439",
+                    "on-background": "#e3e2e8",
+                    "surface-tint": "#3cdcd1",
+                    "inverse-primary": "#006a64",
+                    "surface": "#121317",
+                    "on-tertiary-container": "#736400",
+                    "on-primary-fixed": "#00201e",
+                    "surface-container": "#1f1f24",
+                    "error": "#ffb4ab",
+                    "surface-dim": "#121317",
+                    "surface-container-lowest": "#0d0e12",
+                    "inverse-on-surface": "#2f3035",
+                    "on-secondary-container": "#a1fcf7",
+                    "tertiary-fixed-dim": "#dec74a",
+                    "surface-bright": "#38393e",
+                    "on-error": "#690005",
+                    "on-surface-variant": "#bacac7",
+                    "surface-container-high": "#292a2e",
+                    "on-secondary-fixed": "#00201f",
+                    "outline": "#859491",
+                    "primary": "#ffffff",
+                    "primary-fixed": "#62f9ee",
+                    "on-secondary-fixed-variant": "#00504d",
+                    "secondary-fixed": "#98f2ed",
+                    "background": "#121317",
+                    "on-secondary": "#003735",
+                    "on-primary": "#003734",
+                    "tertiary": "#ffffff",
+                    "on-tertiary": "#393000",
+                    "secondary-container": "#007774"
+                },
+                "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                "spacing": {
+                    "stack-lg": "32px", "section-gap": "64px", "stack-md": "16px", "gutter": "24px",
+                    "unit": "4px", "margin-page": "48px", "stack-sm": "8px", "container-max": "1440px"
+                },
+                "fontFamily": {
+                    "headline-lg": ["Inter"], "display-lg": ["Inter"], "headline-lg-mobile": ["Inter"],
+                    "code-snippet": ["JetBrains Mono"], "label-sm": ["JetBrains Mono"],
+                    "title-md": ["Inter"], "body-md": ["Inter"]
+                },
+                "fontSize": {
+                    "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                    "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                    "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                    "code-snippet": ["14px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                    "label-sm": ["12px", { "lineHeight": "1.5", "fontWeight": "500" }],
+                    "title-md": ["20px", { "lineHeight": "1.4", "fontWeight": "500" }],
+                    "body-md": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }]
+                }
+            }
+        }
+    }
+</script>
+<style>
+    body { background-color: #0B0C10; }
+    .glass-panel {
+        background-color: rgba(31, 40, 51, 0.6);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(102, 252, 241, 0.1);
+        box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+    }
+    .btn-primary {
+        background: linear-gradient(135deg, #ffffff, #7bd6d1);
+        color: #003734;
+        transition: filter 0.2s ease-in-out, transform 0.2s ease-in-out;
+    }
+    .btn-primary:hover { filter: brightness(1.1); transform: scale(0.98); }
+    .btn-secondary {
+        background-color: transparent; border: 1px solid #7bd6d1; color: #ffffff;
+        transition: background-color 0.2s ease-in-out, transform 0.2s ease-in-out;
+    }
+    .btn-secondary:hover { background-color: rgba(123, 214, 209, 0.05); transform: scale(0.98); }
+    .status-accent-verified { border-left: 2px solid #34d399; }
+    .status-accent-hallucinated { border-left: 2px solid #f87171; }
+    .status-verified { border-left: 2px solid #10B981; }
+    .status-hallucinated { border-left: 2px solid #EF4444; }
+    .status-suspicious { border-left: 2px solid #F59E0B; }
+    .gauge-circle { transition: stroke-dasharray 1s ease-out; }
+    .textarea-focus-glow:focus {
+        border-color: #66FCF1;
+        box-shadow: 0 0 0 2px rgba(102, 252, 241, 0.2), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+        outline: none;
+    }
+    .gradient-text {
+        background: linear-gradient(to right, #ffffff, #7bd6d1);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .primary-btn-gradient { background: linear-gradient(135deg, #62f9ee 0%, #007774 100%); }
+    .primary-btn-gradient:hover { filter: brightness(1.1); }
+    @keyframes pulse-opacity { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+    .progress-dot { animation: pulse-opacity 1.5s infinite ease-in-out; }
+    .progress-dot:nth-child(2) { animation-delay: 0.2s; }
+    .progress-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes progress-fill { from { width: 0%; } to { width: 100%; } }
+    .progress-bar-fill { animation: progress-fill 2s ease-in-out forwards; }
+    .page-view { display: none; }
+    .page-view.active { display: block; }
+    .nav-link.active { color: #ffffff; font-weight: 700; background-color: rgba(102,252,241,0.05); }
+</style>
+</head>
+<body class="bg-background text-on-surface font-body-md antialiased min-h-screen flex flex-col">
+
+<!-- Shared TopAppBar -->
+<header class="bg-surface/60 backdrop-blur-xl top-0 sticky z-50 border-b border-primary/10 shadow-sm">
+<div class="flex justify-between items-center w-full px-4 md:px-margin-page py-4 max-w-container-max mx-auto">
+<div class="flex items-center gap-stack-sm cursor-pointer hover:bg-primary/5 p-2 rounded-lg transition-colors" onclick="goTo('landing')">
+<span aria-hidden="true" class="material-symbols-outlined text-primary text-2xl">shield</span>
+<span class="text-title-md font-title-md font-bold text-primary tracking-tight">HalluciCheck</span>
+</div>
+<nav class="hidden md:flex items-center gap-2">
+<a class="nav-link text-on-surface-variant hover:bg-primary/5 transition-all duration-200 px-4 py-2 rounded-lg cursor-pointer" data-page="landing" onclick="goTo('landing')">Home</a>
+<a class="nav-link text-on-surface-variant hover:bg-primary/5 transition-all duration-200 px-4 py-2 rounded-lg cursor-pointer" data-page="verify" onclick="goTo('verify')">Verify Content</a>
+<a class="nav-link text-on-surface-variant hover:bg-primary/5 transition-all duration-200 px-4 py-2 rounded-lg cursor-pointer" data-page="results" onclick="goTo('results')">Results</a>
+</nav>
+<button class="btn-primary px-6 py-2 rounded-lg text-label-sm font-label-sm uppercase tracking-wider hidden md:block" onclick="goTo('verify')">Verify Now</button>
+</div>
+</header>
+
+<!-- ===================== LANDING PAGE ===================== -->
+<div class="page-view active" data-view="landing">
+<main class="flex-grow">
+<section class="relative min-h-[80vh] flex items-center justify-center overflow-hidden py-section-gap">
+<div class="absolute inset-0 z-0">
+<div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#0f1e1d] via-background to-background"></div>
+</div>
+<div class="relative z-20 max-w-container-max mx-auto px-4 md:px-margin-page w-full grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center">
+<div class="lg:col-span-6 flex flex-col gap-stack-lg">
+<div class="flex flex-col gap-stack-sm">
+<span class="text-secondary font-label-sm text-label-sm uppercase tracking-widest flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+AI Verification Engine
+</span>
+<h1 class="text-display-lg font-display-lg text-primary text-4xl md:text-[48px] leading-tight">
+Verify AI. <br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Trust What You Read.</span>
+</h1>
+</div>
+<p class="text-body-md font-body-md text-on-surface-variant max-w-xl">
+Detect hallucinations with precision. Our multi-stage verification pipeline cross-references claims against trusted sources, providing a clinical confidence score for AI-generated content.
+</p>
+<div class="flex flex-col sm:flex-row gap-stack-md pt-stack-sm">
+<button class="btn-primary px-8 py-4 rounded-lg text-title-md font-title-md font-semibold flex items-center justify-center gap-2 group" onclick="goTo('verify')">
+Verify AI Content
+<span aria-hidden="true" class="material-symbols-outlined transition-transform group-hover:translate-x-1">arrow_forward</span>
+</button>
+<button class="btn-secondary px-8 py-4 rounded-lg text-title-md font-title-md font-semibold flex items-center justify-center gap-2">
+Explore How It Works
+</button>
+</div>
+</div>
+<div class="lg:col-span-6 relative mt-12 lg:mt-0">
+<div class="relative w-full aspect-[4/3] rounded-xl">
+<div class="absolute inset-0 right-1/2 glass-panel rounded-l-xl p-6 border-r-0 flex flex-col gap-4 opacity-70">
+<div class="h-4 bg-outline-variant/30 rounded w-1/3"></div>
+<div class="space-y-2">
+<div class="h-3 bg-error/20 rounded w-full"></div>
+<div class="h-3 bg-error/20 rounded w-5/6"></div>
+<div class="h-3 bg-outline-variant/30 rounded w-4/6"></div>
+</div>
+<div class="space-y-2 mt-4">
+<div class="h-3 bg-outline-variant/30 rounded w-full"></div>
+<div class="h-3 bg-error/20 rounded w-3/4"></div>
+</div>
+<div class="absolute bottom-4 left-4 right-8 text-[10px] text-error font-code-snippet opacity-50">&gt; Unverified source detected...</div>
+</div>
+<div class="absolute inset-0 left-1/2 glass-panel rounded-r-xl p-6 flex flex-col gap-stack-md overflow-hidden relative shadow-2xl">
+<div class="absolute -left-[1px] top-1/4 bottom-1/4 w-[2px] bg-primary rounded-full blur-[2px]"></div>
+<div class="glass-panel p-4 rounded-lg status-accent-verified transform transition-transform hover:-translate-y-1">
+<div class="flex justify-between items-start mb-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Confidence Score</span>
+<span class="bg-[#34d399]/10 text-[#34d399] px-2 py-0.5 rounded-full text-[10px] font-bold">98% Verified</span>
+</div>
+<p class="text-sm font-body-md text-on-surface">The specific heat capacity of water is 4.184 J/g°C.</p>
+<div class="flex items-center gap-1 mt-2 text-secondary text-[10px]">
+<span aria-hidden="true" class="material-symbols-outlined text-[14px]">check_circle</span>
+Source: NIST Chemistry WebBook
+</div>
+</div>
+<div class="glass-panel p-4 rounded-lg status-accent-hallucinated transform transition-transform hover:-translate-y-1">
+<div class="flex justify-between items-start mb-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Confidence Score</span>
+<span class="bg-[#f87171]/10 text-[#f87171] px-2 py-0.5 rounded-full text-[10px] font-bold">12% Hallucination</span>
+</div>
+<p class="text-sm font-body-md text-on-surface opacity-50 line-through">Quantum entanglement allows for faster-than-light communication.</p>
+<div class="flex items-center gap-1 mt-2 text-error text-[10px]">
+<span aria-hidden="true" class="material-symbols-outlined text-[14px]">warning</span>
+Contradicts: Standard Model of Physics
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="py-section-gap relative z-10 border-t border-primary/5 bg-surface-container-lowest">
+<div class="max-w-container-max mx-auto px-4 md:px-margin-page">
+<div class="text-center mb-section-gap">
+<h2 class="text-headline-lg-mobile md:text-headline-lg font-headline-lg text-primary mb-stack-sm">Verification Pipeline</h2>
+<p class="text-body-md font-body-md text-on-surface-variant max-w-2xl mx-auto">Our rigorous 5-stage process ensures every claim is thoroughly analyzed, cross-referenced, and scored for absolute precision.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+<div class="glass-panel rounded-xl p-8 flex flex-col gap-stack-md group hover:bg-surface-container-low transition-colors duration-300">
+<div class="w-12 h-12 rounded-lg bg-surface flex items-center justify-center border border-primary/20 group-hover:border-primary/50 transition-colors">
+<span aria-hidden="true" class="material-symbols-outlined text-primary text-2xl">mobile_arrow_right</span>
+</div>
+<div>
+<h3 class="text-title-md font-title-md text-primary mb-2">Claim Extraction</h3>
+<p class="text-body-md font-body-md text-on-surface-variant">Deconstructs dense AI text into atomic, testable claims using advanced NLP parsing techniques.</p>
+</div>
+</div>
+<div class="glass-panel rounded-xl p-8 flex flex-col gap-stack-md group hover:bg-surface-container-low transition-colors duration-300">
+<div class="w-12 h-12 rounded-lg bg-surface flex items-center justify-center border border-primary/20 group-hover:border-primary/50 transition-colors">
+<span aria-hidden="true" class="material-symbols-outlined text-primary text-2xl">fact_check</span>
+</div>
+<div>
+<h3 class="text-title-md font-title-md text-primary mb-2">Independent Verification</h3>
+<p class="text-body-md font-body-md text-on-surface-variant">Queries isolated claims against specialized, high-authority databases outside the original model's training parameters.</p>
+</div>
+</div>
+<div class="glass-panel rounded-xl p-8 flex flex-col gap-stack-md group hover:bg-surface-container-low transition-colors duration-300">
+<div class="w-12 h-12 rounded-lg bg-surface flex items-center justify-center border border-primary/20 group-hover:border-primary/50 transition-colors">
+<span aria-hidden="true" class="material-symbols-outlined text-primary text-2xl">account_tree</span>
+</div>
+<div>
+<h3 class="text-title-md font-title-md text-primary mb-2">Source Cross-Check</h3>
+<p class="text-body-md font-body-md text-on-surface-variant">Corroborates findings across multiple independent vectors to prevent single-source bias or cascading errors.</p>
+</div>
+</div>
+<div class="glass-panel rounded-xl p-8 flex flex-col gap-stack-md group hover:bg-surface-container-low transition-colors duration-300 lg:col-span-2">
+<div class="flex items-start gap-gutter">
+<div class="w-12 h-12 rounded-lg bg-surface flex items-center justify-center border border-primary/20 group-hover:border-primary/50 transition-colors shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-primary text-2xl">format_quote</span>
+</div>
+<div>
+<h3 class="text-title-md font-title-md text-primary mb-2">Citation Validation</h3>
+<p class="text-body-md font-body-md text-on-surface-variant">Analyzes generated citations for authenticity, ensuring referenced DOIs, URLs, and academic papers actually exist and support the claim.</p>
+</div>
+</div>
+</div>
+<div class="glass-panel rounded-xl p-8 flex flex-col gap-stack-md group hover:bg-surface-container-low transition-colors duration-300">
+<div class="w-12 h-12 rounded-lg bg-surface flex items-center justify-center border border-primary/20 group-hover:border-primary/50 transition-colors">
+<span aria-hidden="true" class="material-symbols-outlined text-primary text-2xl">verified_user</span>
+</div>
+<div>
+<h3 class="text-title-md font-title-md text-primary mb-2">Confidence &amp; Flagging</h3>
+<p class="text-body-md font-body-md text-on-surface-variant">Generates a definitive, granular confidence score. Highlights synthetic artifacts and specific hallucinated segments.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+
+<!-- ===================== VERIFY CONTENT PAGE ===================== -->
+<div class="page-view" data-view="verify">
+<main class="flex-grow w-full max-w-container-max mx-auto px-4 md:px-margin-page py-section-gap flex flex-col items-center">
+<div class="w-full max-w-3xl space-y-stack-lg">
+<div class="text-center space-y-stack-sm mb-section-gap">
+<h1 class="text-headline-lg-mobile md:text-headline-lg font-headline-lg-mobile md:font-headline-lg gradient-text">Verify AI Content</h1>
+<p class="text-on-surface-variant text-body-md font-body-md max-w-2xl mx-auto">
+Paste text generated by LLMs below. Our dual-agent pipeline will extract claims, cross-reference trusted sources, and flag potential hallucinations with clinical precision.
+</p>
+</div>
+<div class="glass-panel rounded-xl p-6 relative group transition-all duration-300">
+<label class="sr-only" for="ai-content-input">Paste AI-generated text</label>
+<div class="absolute top-4 left-6 flex items-center gap-2 text-primary/70">
+<span class="material-symbols-outlined text-[16px]">psychiatry</span>
+<span class="text-label-sm font-label-sm tracking-wider uppercase">Input Target Data</span>
+</div>
+<textarea class="w-full bg-[#0B0C10] border-[#1F2833] rounded-lg mt-8 p-4 text-on-surface text-body-md font-body-md resize-y textarea-focus-glow transition-all duration-200 placeholder:text-outline-variant" id="ai-content-input" placeholder="Paste the output from ChatGPT, Claude, or any other AI model here..." rows="8"></textarea>
+<div class="flex justify-between items-center mt-4">
+<span class="text-label-sm font-label-sm text-outline-variant" id="char-count">0 / 5000 chars</span>
+<button class="text-secondary hover:text-primary transition-colors text-label-sm font-label-sm flex items-center gap-1" id="paste-btn">
+<span class="material-symbols-outlined text-[16px]">content_paste</span> Paste
+</button>
+</div>
+</div>
+<div class="glass-panel rounded-xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-stack-lg">
+<div class="space-y-4 w-full md:w-auto">
+<div class="text-label-sm font-label-sm text-primary/70 tracking-wider uppercase mb-2">Verification Parameters</div>
+<label class="flex items-center gap-3 cursor-pointer group">
+<div class="relative flex items-center justify-center">
+<input checked="" class="peer sr-only" type="checkbox"/>
+<div class="w-5 h-5 rounded border border-outline-variant bg-[#0B0C10] peer-checked:bg-primary-container peer-checked:border-primary-container transition-colors"></div>
+<span class="material-symbols-outlined text-[#00504b] absolute text-[16px] opacity-0 peer-checked:opacity-100 transition-opacity" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">Verify factual claims</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<div class="relative flex items-center justify-center">
+<input checked="" class="peer sr-only" type="checkbox"/>
+<div class="w-5 h-5 rounded border border-outline-variant bg-[#0B0C10] peer-checked:bg-primary-container peer-checked:border-primary-container transition-colors"></div>
+<span class="material-symbols-outlined text-[#00504b] absolute text-[16px] opacity-0 peer-checked:opacity-100 transition-opacity" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">Verify citations</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<div class="relative flex items-center justify-center">
+<input class="peer sr-only" type="checkbox"/>
+<div class="w-5 h-5 rounded border border-outline-variant bg-[#0B0C10] peer-checked:bg-primary-container peer-checked:border-primary-container transition-colors"></div>
+<span class="material-symbols-outlined text-[#00504b] absolute text-[16px] opacity-0 peer-checked:opacity-100 transition-opacity" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<span class="text-body-md font-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">Verify statistics</span>
+</label>
+</div>
+<button class="w-full md:w-auto primary-btn-gradient text-primary font-title-md text-title-md px-8 py-4 rounded-xl shadow-[0_0_20px_rgba(98,249,238,0.2)] hover:shadow-[0_0_30px_rgba(98,249,238,0.4)] transition-all duration-300 flex items-center justify-center gap-2 group" id="start-verification-btn">
+Start Verification
+<span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+</div>
+<div class="glass-panel rounded-xl p-6 hidden" id="verification-progress">
+<div class="flex items-center justify-between mb-6">
+<h3 class="text-title-md font-title-md text-primary flex items-center gap-2">
+<span class="material-symbols-outlined animate-spin text-secondary">autorenew</span>
+Verification in Progress
+</h3>
+<span class="text-label-sm font-label-sm text-secondary bg-secondary/10 px-2 py-1 rounded-full">Phase 2 / 4</span>
+</div>
+<div class="space-y-6">
+<div class="flex items-center gap-4">
+<div class="w-8 h-8 rounded-full bg-secondary/20 border border-secondary flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<div class="flex-grow">
+<div class="text-body-md font-body-md text-on-surface">Extracting claims...</div>
+<div class="text-label-sm font-label-sm text-outline-variant">14 factual assertions identified.</div>
+</div>
+</div>
+<div class="flex gap-4 relative">
+<div class="absolute left-4 top-0 -bottom-6 w-px bg-outline-variant/30"></div>
+<div class="w-8 h-8 rounded-full bg-[#0B0C10] border-2 border-primary-container flex items-center justify-center text-primary-container relative z-10">
+<div class="w-2 h-2 rounded-full bg-primary-container progress-dot"></div>
+</div>
+<div class="flex-grow pb-2">
+<div class="text-body-md font-body-md text-primary font-medium flex items-center gap-2">
+Searching trusted sources
+<span class="flex gap-1">
+<span class="w-1 h-1 rounded-full bg-primary progress-dot"></span>
+<span class="w-1 h-1 rounded-full bg-primary progress-dot"></span>
+<span class="w-1 h-1 rounded-full bg-primary progress-dot"></span>
+</span>
+</div>
+<div class="text-label-sm font-label-sm text-outline-variant mt-1 mb-2">Querying academic databases and verified news outlets.</div>
+<div class="h-1 w-full bg-[#0B0C10] rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-secondary-container to-primary-container w-[60%] relative">
+<div class="absolute inset-0 bg-white/20 progress-bar-fill"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4 opacity-40">
+<div class="w-8 h-8 rounded-full bg-[#0B0C10] border border-outline-variant flex items-center justify-center text-outline-variant">
+<span class="text-label-sm">3</span>
+</div>
+<div class="flex-grow">
+<div class="text-body-md font-body-md text-on-surface">Citation Validation</div>
+</div>
+</div>
+<div class="flex items-center gap-4 opacity-40">
+<div class="w-8 h-8 rounded-full bg-[#0B0C10] border border-outline-variant flex items-center justify-center text-outline-variant">
+<span class="text-label-sm">4</span>
+</div>
+<div class="flex-grow">
+<div class="text-body-md font-body-md text-on-surface">Confidence &amp; Flagging</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+<!-- ===================== RESULTS DASHBOARD PAGE ===================== -->
+<div class="page-view" data-view="results">
+<main class="flex-1 w-full px-4 md:px-margin-page py-8 max-w-container-max mx-auto">
+<div class="flex flex-col gap-section-gap">
+<section>
+<h1 class="text-headline-lg font-headline-lg mb-8">Verification Results Dashboard</h1>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<div class="lg:col-span-4 glass-panel rounded-xl p-6 flex flex-col items-center justify-center">
+<h3 class="text-label-sm font-label-sm text-outline-variant uppercase tracking-wider mb-4">Overall Confidence</h3>
+<div class="relative w-48 h-48">
+<svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+<circle cx="50" cy="50" fill="none" r="45" stroke="rgba(102, 252, 241, 0.1)" stroke-width="8"></circle>
+<circle class="gauge-circle" cx="50" cy="50" fill="none" r="45" stroke="#66FCF1" stroke-dasharray="231.8 282.7" stroke-dashoffset="0" stroke-width="8"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center flex-col">
+<span class="text-display-lg font-display-lg text-primary">82%</span>
+</div>
+</div>
+</div>
+<div class="lg:col-span-8 grid grid-cols-2 md:grid-cols-4 gap-gutter">
+<div class="glass-panel rounded-xl p-6 flex flex-col justify-center border-l-[3px] border-l-surface-tint">
+<span class="text-label-sm font-label-sm text-outline-variant uppercase mb-2">Claims Checked</span>
+<span class="text-headline-lg font-headline-lg text-on-surface">12</span>
+</div>
+<div class="glass-panel rounded-xl p-6 flex flex-col justify-center border-l-[3px] border-l-[#10B981]">
+<span class="text-label-sm font-label-sm text-outline-variant uppercase mb-2">Verified</span>
+<span class="text-headline-lg font-headline-lg text-on-surface">9</span>
+</div>
+<div class="glass-panel rounded-xl p-6 flex flex-col justify-center border-l-[3px] border-l-[#F59E0B]">
+<span class="text-label-sm font-label-sm text-outline-variant uppercase mb-2">Suspicious</span>
+<span class="text-headline-lg font-headline-lg text-on-surface">2</span>
+</div>
+<div class="glass-panel rounded-xl p-6 flex flex-col justify-center border-l-[3px] border-l-[#EF4444]">
+<span class="text-label-sm font-label-sm text-outline-variant uppercase mb-2">Hallucinated</span>
+<span class="text-headline-lg font-headline-lg text-on-surface">1</span>
+</div>
+</div>
+</div>
+</section>
+
+<section>
+<h2 class="text-title-md font-title-md text-primary mb-6">Claim Analysis</h2>
+<div class="flex flex-col gap-4">
+<div class="glass-panel rounded-xl p-6 status-verified transition-all hover:bg-surface/80 cursor-pointer claim-card">
+<div class="flex justify-between items-start mb-4">
+<div>
+<span class="inline-block bg-emerald-500/10 text-emerald-400 text-label-sm font-label-sm px-3 py-1 rounded-full mb-3">Verified</span>
+<p class="text-body-md font-body-md">The Eiffel Tower grows by up to 15 centimeters (6 inches) during the summer.</p>
+</div>
+<span class="material-symbols-outlined text-outline-variant expand-icon">expand_more</span>
+</div>
+<div class="hidden mt-4 pt-4 border-t border-primary/10 claim-detail">
+<h4 class="text-label-sm font-label-sm text-primary mb-2">Source Evidence</h4>
+<div class="bg-surface p-4 rounded text-code-snippet font-code-snippet text-on-surface-variant">
+[Wikipedia] "Because the structure is made of puddled iron, the metal expands when exposed to heat, causing the structure to grow by up to 15 centimeters (6 in) during the summer..."
+</div>
+</div>
+</div>
+<div class="glass-panel rounded-xl p-6 status-hallucinated transition-all hover:bg-surface/80 cursor-pointer claim-card expanded">
+<div class="flex justify-between items-start mb-4">
+<div>
+<span class="inline-block bg-red-500/10 text-red-400 text-label-sm font-label-sm px-3 py-1 rounded-full mb-3">Hallucinated</span>
+<p class="text-body-md font-body-md">Marie Curie was the first person to win three Nobel Prizes.</p>
+</div>
+<span class="material-symbols-outlined text-outline-variant expand-icon transform rotate-180">expand_more</span>
+</div>
+<div class="block mt-4 pt-4 border-t border-primary/10 claim-detail">
+<h4 class="text-label-sm font-label-sm text-error mb-2 flex items-center gap-2"><span class="material-symbols-outlined text-sm">warning</span> Failure Reason</h4>
+<p class="text-body-md font-body-md mb-4 text-on-surface-variant">Fact-check failed. Marie Curie won two Nobel Prizes (Physics in 1903, Chemistry in 1911), not three. No individual has ever won three Nobel Prizes.</p>
+<h4 class="text-label-sm font-label-sm text-primary mb-2">Contradictory Source</h4>
+<div class="bg-surface p-4 rounded text-code-snippet font-code-snippet text-on-surface-variant">
+[NobelPrize.org] "Marie Curie is the only woman to have been awarded the Nobel Prize twice... The International Committee of the Red Cross has been awarded the Nobel Peace Prize three times."
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<section class="lg:col-span-4">
+<h2 class="text-title-md font-title-md text-primary mb-6">Distribution</h2>
+<div class="glass-panel rounded-xl p-6 h-[300px] flex items-center justify-center flex-col">
+<div class="w-40 h-40 rounded-full border-8 border-surface-container relative">
+<div class="absolute inset-0 rounded-full border-8 border-transparent" style="border-top-color: #10B981; border-right-color: #10B981; transform: rotate(45deg);"></div>
+<div class="absolute inset-0 rounded-full border-8 border-transparent" style="border-bottom-color: #F59E0B; transform: rotate(20deg);"></div>
+<div class="absolute inset-0 rounded-full border-8 border-transparent" style="border-left-color: #EF4444; transform: rotate(-30deg);"></div>
+</div>
+<div class="mt-6 flex gap-4 text-label-sm font-label-sm">
+<div class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#10B981]"></span> 75%</div>
+<div class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#F59E0B]"></span> 17%</div>
+<div class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#EF4444]"></span> 8%</div>
+</div>
+</div>
+</section>
+<section class="lg:col-span-8">
+<h2 class="text-title-md font-title-md text-primary mb-6">Citation Validation</h2>
+<div class="glass-panel rounded-xl overflow-hidden overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container/50 border-b border-primary/10">
+<tr>
+<th class="p-4 text-label-sm font-label-sm text-outline-variant uppercase tracking-wider">Citation</th>
+<th class="p-4 text-label-sm font-label-sm text-outline-variant uppercase tracking-wider">Source</th>
+<th class="p-4 text-label-sm font-label-sm text-outline-variant uppercase tracking-wider">Exists?</th>
+<th class="p-4 text-label-sm font-label-sm text-outline-variant uppercase tracking-wider">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-primary/5">
+<tr class="hover:bg-surface/40 transition-colors">
+<td class="p-4 text-body-md font-body-md">Einstein, A. (1905). On the Electrodynamics...</td>
+<td class="p-4 text-on-surface-variant text-sm">Annalen der Physik</td>
+<td class="p-4"><span class="material-symbols-outlined text-[#10B981]">check_circle</span></td>
+<td class="p-4"><span class="inline-block bg-emerald-500/10 text-emerald-400 text-label-sm px-2 py-1 rounded">Valid</span></td>
+</tr>
+<tr class="hover:bg-surface/40 transition-colors">
+<td class="p-4 text-body-md font-body-md">Smith, J. (2023). Quantum Effects in...</td>
+<td class="p-4 text-on-surface-variant text-sm">Nature Physics</td>
+<td class="p-4"><span class="material-symbols-outlined text-[#EF4444]">cancel</span></td>
+<td class="p-4"><span class="inline-block bg-red-500/10 text-red-400 text-label-sm px-2 py-1 rounded">Fabricated</span></td>
+</tr>
+<tr class="hover:bg-surface/40 transition-colors">
+<td class="p-4 text-body-md font-body-md">Doe, J. (2021). Review of AI...</td>
+<td class="p-4 text-on-surface-variant text-sm">ArXiv</td>
+<td class="p-4"><span class="material-symbols-outlined text-[#10B981]">check_circle</span></td>
+<td class="p-4"><span class="inline-block bg-emerald-500/10 text-emerald-400 text-label-sm px-2 py-1 rounded">Valid</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+<div class="text-center p-4 border border-outline-variant/30 rounded-lg bg-surface-container-low/50">
+<p class="text-label-sm font-label-sm text-outline-variant">Note: This dashboard displays sample analysis. Automated verification requires human review for critical decisions.</p>
+</div>
+</div>
+</main>
+</div>
+
+<!-- Shared Footer -->
+<footer class="bg-surface-container-lowest w-full py-section-gap mt-auto border-t border-primary/10">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter px-4 md:px-margin-page max-w-container-max mx-auto items-center">
+<div class="flex flex-col gap-stack-sm">
+<span class="text-title-md font-headline-lg text-primary">HalluciCheck</span>
+<p class="text-body-md font-body-md text-on-surface-variant">© 2024 HalluciCheck. Team: Niranchan NS, Hemesh BL, Kiran B Nambiyar, Thanesh</p>
+</div>
+<div class="flex flex-wrap gap-stack-md md:justify-end">
+<a class="text-label-sm font-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Documentation</a>
+<a class="text-label-sm font-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">API Reference</a>
+<a class="text-label-sm font-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy Policy</a>
+<a class="text-label-sm font-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Terms of Service</a>
+</div>
+</div>
+</footer>
+
+<script>
+    // ---- Page navigation ----
+    function goTo(page) {
+        document.querySelectorAll('.page-view').forEach(function(el) {
+            el.classList.toggle('active', el.dataset.view === page);
+        });
+        document.querySelectorAll('.nav-link').forEach(function(el) {
+            el.classList.toggle('active', el.dataset.page === page);
+        });
+        window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+        history.replaceState(null, '', '#' + page);
+    }
+
+    // Init from hash on load
+    (function initPage() {
+        var hash = window.location.hash.replace('#', '');
+        var valid = ['landing', 'verify', 'results'];
+        goTo(valid.includes(hash) ? hash : 'landing');
+    })();
+
+    // ---- Verify page: char counter ----
+    var textarea = document.getElementById('ai-content-input');
+    var charCount = document.getElementById('char-count');
+    if (textarea) {
+        textarea.addEventListener('input', function() {
+            charCount.textContent = textarea.value.length + ' / 5000 chars';
+        });
+    }
+    var pasteBtn = document.getElementById('paste-btn');
+    if (pasteBtn) {
+        pasteBtn.addEventListener('click', async function() {
+            try {
+                var text = await navigator.clipboard.readText();
+                textarea.value = text;
+                charCount.textContent = textarea.value.length + ' / 5000 chars';
+            } catch (e) {
+                textarea.focus();
+            }
+        });
+    }
+
+    // ---- Verify page: start verification mock + redirect to results ----
+    var startBtn = document.getElementById('start-verification-btn');
+    if (startBtn) {
+        startBtn.addEventListener('click', function() {
+            var btn = this;
+            var progressPanel = document.getElementById('verification-progress');
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin">autorenew</span> Starting...';
+            btn.classList.add('opacity-70', 'cursor-not-allowed');
+            setTimeout(function() {
+                progressPanel.classList.remove('hidden');
+                progressPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                setTimeout(function() { goTo('results'); }, 700);
+            }, 200);
+        });
+    }
+
+    // ---- Results page: accordion for claim cards ----
+    document.querySelectorAll('.claim-card').forEach(function(card) {
+        card.addEventListener('click', function() {
+            var detail = this.querySelector('.claim-detail');
+            var icon = this.querySelector('.expand-icon');
+            var isHidden = detail.classList.contains('hidden');
+            if (isHidden) {
+                detail.classList.remove('hidden');
+                icon.classList.add('rotate-180');
+                this.classList.add('expanded');
+            } else {
+                detail.classList.add('hidden');
+                icon.classList.remove('rotate-180');
+                this.classList.remove('expanded');
+            }
+        });
+    });
+</script>
+</body>
+</html>
